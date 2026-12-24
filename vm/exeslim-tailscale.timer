@@ -1,0 +1,13 @@
+[Unit]
+Description=Join the tailnet once tailscale-wif is attached to this VM
+# Joining is a one-time step, so logging out later does not rejoin the VM.
+ConditionPathExists=!/var/lib/exeslim/tailscale-joined-%m
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=5min
+AccuracySec=1s
+Unit=exeslim-tailscale.service
+
+[Install]
+WantedBy=timers.target

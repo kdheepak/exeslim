@@ -67,9 +67,15 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   Alternate proxy ports are 3000–9999; leave 9999 reserved for Shelley.
 - exe.dev handles HTTPS. Do not add nginx or certificate management
   merely to expose one application.
-- `tailscaled` starts at boot but is not logged in. To join a tailnet, see
-  https://exe.dev/docs/integrations-tailscale-wif.md. Do not join a tailnet or
-  enable Tailscale SSH, Serve, or Funnel without the user's approval.
+- Tailscale is off unless exe.dev's `tailscale-wif` integration is attached.
+  Then this VM joins the tailnet one time. To join again after a logout, run
+  `sudo systemctl start exeslim-tailscale.service`. For problems, read
+  `journalctl -u exeslim-tailscale.service`.
+- To give only the tailnet access to an application, bind it to `127.0.0.1`
+  and run `sudo tailscale serve --bg <port>`. Give the user the HTTPS URL that
+  it prints. Use this for phone apps: they cannot pass the exe.dev login page.
+- Do not join a tailnet or enable Tailscale SSH, Serve, or Funnel without the
+  user's approval.
 - Verify a deployment with service status, recent journal logs, and an
   HTTP request—not just a successful process launch.
 - Do not change public/private sharing without the user's approval.

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+	printf 'exeslim-tailscale: %s\n' "$*" >&2
+	exit 1
+}
+
+integration="https://tailscale-wif.int.exe.xyz"
+joined="$STATE_DIRECTORY/tailscale-joined-$(</etc/machine-id)"
+metadata="$RUNTIME_DIRECTORY/metadata.json"
+id_token="$RUNTIME_DIRECTORY/id-token"
+
+# exe.dev gives a copied VM a new machine ID but the same disk, so the saved
+# login still belongs to the original. Delete it here: `tailscale logout` would
+# also log out the original.
+if [[ ! -e "$joined" ]] && compgen -G "$STATE_DIRECTORY/tailscale-joined-*" >/dev/null; then
+	systemctl disable --now tailscaled.service
+	rm -rf /var/lib/tailscale "$STATE_DIRECTORY"/tailscale-joined-*
+	printf 'exeslim-tailscale: this VM is a copy; deleted the login of the original\n'
+fi
+
+http_status=$(curl --silent --show-error --retry 3 --retry-connrefused --max-time 30 \
+	--output "$metadata" --write-out '%{http_code}' "$integration/metadata")
+case "$http_status" in
+	200) ;;
+	403)
+		printf 'exeslim-tailscale: tailscale-wif is not attached to this VM\n'
+		exit 0
+		;;
+	*) fail "Unexpected HTTP $http_status from $integration/metadata" ;;
+esac
+client_id=$(jq -er '.client_id' "$metadata") || fail "tailscale-wif has no client_id metadata"
+tags=$(jq -er '.tags' "$metadata") || fail "tailscale-wif has no tags metadata"
+
+systemctl enable --now tailscaled.service
+
+# tailscaled reports NoState until it has loaded any saved login.
+state=NoState
+for _ in {1..20}; do
+	state=$(tailscale status --json | jq -er '.BackendState')
+	[[ "$state" == NoState ]] || break
+	sleep 0.5
+done
+
+case "$state" in
+	NeedsLogin)
+		curl --fail --silent --show-error --max-time 30 "$integration/token" \
+			| jq -er '.token' >"$id_token" || fail "Cannot get a token from tailscale-wif"
+		# A permanent device keeps its address while the VM is off. The token goes
+		# in a file because command lines are visible to every user.
+		tailscale up --timeout=60s \
+			--client-id="$client_id?ephemeral=false&preauthorized=true" \
+			--id-token="file:$id_token" \
+			--advertise-tags="$tags"
+		;;
+	NoState) fail "tailscaled did not become ready" ;;
+	*) printf 'exeslim-tailscale: keeping the existing login (%s)\n' "$state" ;;
+esac
+
+touch "$joined"
+systemctl stop exeslim-tailscale.timer
+printf 'exeslim-tailscale: joined as %s\n' "$(tailscale status --json | jq -r '.Self.DNSName')"

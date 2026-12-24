@@ -68,8 +68,9 @@ RUN echo 'deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] http
 	# shim present, an unclean tailscaled stop breaks all DNS on the VM
 	# (tailscale/tailscale#19062).
 	&& test ! -e /usr/sbin/resolvconf \
-	# Runs at boot but joins no tailnet until someone logs in.
-	&& systemctl enable tailscaled.service \
+	# Off until exeslim-tailscale joins a tailnet, because tailscaled uploads
+	# diagnostic logs even when logged out.
+	&& systemctl disable tailscaled.service \
 	&& apt-get clean \
 	&& rm -rf /var/lib/apt/lists/*
 
@@ -167,6 +168,15 @@ COPY vm/exeslim-setup.service vm/exeslim-setup.timer /etc/systemd/system/
 RUN chmod 755 /usr/local/libexec/exeslim-setup \
 	&& chmod 644 /etc/systemd/system/exeslim-setup.service /etc/systemd/system/exeslim-setup.timer \
 	&& systemctl enable exeslim-setup.timer
+
+# Joins the tailnet on VMs that have exe.dev's tailscale-wif integration.
+COPY vm/exeslim-tailscale /usr/local/libexec/exeslim-tailscale
+COPY vm/exeslim-tailscale.service vm/exeslim-tailscale.timer /etc/systemd/system/
+COPY vm/tailscaled.conf /etc/systemd/system/tailscaled.service.d/exeslim.conf
+RUN chmod 755 /usr/local/libexec/exeslim-tailscale \
+	&& chmod 644 /etc/systemd/system/exeslim-tailscale.service /etc/systemd/system/exeslim-tailscale.timer \
+		/etc/systemd/system/tailscaled.service.d/exeslim.conf \
+	&& systemctl enable exeslim-tailscale.timer
 
 # exe.dev installs the binary; these units start Shelley on demand.
 COPY vm/shelley.service vm/shelley.socket /etc/systemd/system/

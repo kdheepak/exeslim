@@ -38,7 +38,7 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   for dependencies. Never invoke `python`, `python3`, `pip`, or `pip3`
   directly, including `python -m pip`.
 - The image includes Git, curl, rsync, jq, sqlite3, ss, and mise.
-  mise supplies Pi, Codex, Claude Code, Herdr Core, chezmoi, fd, fj, Neovim, ripgrep, and restic.
+  mise supplies Pi, Codex, Claude Code, Herdr Core, chezmoi, fd, fj, Neovim, rclone, ripgrep, and restic.
   Use `vim` or `nvim` for Neovim. Use `fj` for Forgejo and Gitea-compatible hosts.
 - Use `hc` for persistent terminals. Use mise, not `hc update`, to update Herdr Core.
 - Do not assume language runtimes, compilers, uv, Docker, a browser,
@@ -54,6 +54,9 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   processes. Run applications without root unless they require it.
 - Give units explicit working directories, executable paths, and environment.
   Keep unit definitions and deployment steps in version control.
+- Put user units in `~/.config/systemd/user`, which already exists. For rclone
+  mounts, use `ExecStart=/usr/local/bin/mise exec -- rclone mount ...`, not
+  `/usr/bin/rclone`. The image provides `fusermount3` and access to `/dev/fuse`.
 - Before choosing a port, inspect listeners with `ss -ltnp`.
   Do not kill an unfamiliar process to free a port.
 - For proxy-accessible applications, bind to `0.0.0.0`.

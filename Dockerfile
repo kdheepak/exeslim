@@ -30,6 +30,8 @@ RUN apt-get update \
 		systemd systemd-sysv dbus dbus-user-session \
 		ca-certificates curl rsync git jq \
 		util-linux openssh-client sqlite3 \
+		# rclone mount needs the userspace FUSE helper.
+		fuse3 \
 		# iproute2 for `ss`. ~1 MB, and it is the difference between seeing
 		# and guessing when a unit is active but the proxy returns nothing —
 		# 0.0.0.0:8000 (proxy can reach it) vs 127.0.0.1:8000 (it cannot).
@@ -37,6 +39,7 @@ RUN apt-get update \
 		sudo tzdata locales ncurses-bin \
 		unattended-upgrades needrestart update-notifier-common \
 	&& git --version \
+	&& fusermount3 --version \
 	# en_US + en_GB only; exeuntu installs locales-all, which is ~200 MB.
 	# en_US.UTF-8 is the default as the least surprising for anyone else who
 	# lands on the box. See the ENV LANG note below for how to override.
@@ -120,6 +123,8 @@ RUN echo '/dev/vda / ext4 defaults,x-systemd.growfs 0 1' >/etc/fstab
 # Stop systemd wiping /tmp at boot; it races non-systemd users that run at boot.
 COPY vm/tmpfiles-tmp.conf /etc/tmpfiles.d/tmp.conf
 
+COPY vm/tmpfiles-fuse.conf /etc/tmpfiles.d/exeslim-fuse.conf
+
 # Spread disk trims across VMs. FixedRandomDelay= uses each VM's machine ID.
 COPY --chmod=644 vm/fstrim-timer.conf /etc/systemd/system/fstrim.timer.d/exe.conf
 
@@ -161,9 +166,11 @@ RUN usermod -l exedev -c "exe.dev user" ubuntu \
 
 COPY --chown=exedev:exedev vm/gitconfig /home/exedev/.gitconfig
 
-# SSH commands need this PATH before .bashrc returns for noninteractive shells.
-RUN sed -i '1i export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"' /home/exedev/.bashrc \
-	&& printf 'export XDG_RUNTIME_DIR="/run/user/$(id -u)"\n' >>/home/exedev/.bashrc \
+# Set PATH and the user bus location before .bashrc returns for SSH commands.
+RUN sed -i \
+		-e '1i export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"' \
+		-e '1i export XDG_RUNTIME_DIR="/run/user/$(id -u)"' \
+		/home/exedev/.bashrc \
 	&& printf 'export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"\nexport XDG_RUNTIME_DIR="/run/user/$(id -u)"\n' \
 		>>/home/exedev/.profile \
 	&& rm -rf /etc/update-motd.d/* /etc/motd \
@@ -173,7 +180,9 @@ RUN sed -i '1i export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH
 # Share VM instructions between coding agents.
 COPY vm/AGENTS.md /home/exedev/.config/shelley/AGENTS.md
 COPY --chown=exedev:exedev --chmod=755 vm/shelley-hooks/system-prompt /home/exedev/.config/shelley/hooks/system-prompt
-RUN mkdir -p /home/exedev/.pi/agent /home/exedev/.codex /home/exedev/.claude \
+# Setup scripts can write user units without first creating their parent directory.
+RUN mkdir -p /home/exedev/.config/systemd/user \
+		/home/exedev/.pi/agent /home/exedev/.codex /home/exedev/.claude \
 	&& ln -s /home/exedev/.config/shelley/AGENTS.md /home/exedev/.pi/agent/AGENTS.md \
 	&& ln -s /home/exedev/.config/shelley/AGENTS.md /home/exedev/.codex/AGENTS.md \
 	&& ln -s /home/exedev/.config/shelley/AGENTS.md /home/exedev/.claude/CLAUDE.md \
@@ -210,6 +219,8 @@ RUN --mount=type=secret,id=mise_github_token,env=MISE_GITHUB_TOKEN HOME=/home/ex
 # `chezmoi apply --source /usr/local/share/exeslim/dotfiles`.
 COPY vm/dotfiles/ /usr/local/share/exeslim/dotfiles/
 RUN HOME=/home/exedev mise exec -- chezmoi apply --no-tty --source /usr/local/share/exeslim/dotfiles \
+	&& test -d /home/exedev/.config/systemd/user \
+	&& test -w /home/exedev/.config/systemd/user \
 	&& test -s /home/exedev/.pi/agent/settings.json \
 	&& test -s /home/exedev/.pi/agent/keybindings.json \
 	&& HOME=/home/exedev vim --version \

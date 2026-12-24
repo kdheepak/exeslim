@@ -37,11 +37,11 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   Use `uv venv` for environments and `uv add`, `uv sync`, or `uv pip ...`
   for dependencies. Never invoke `python`, `python3`, `pip`, or `pip3`
   directly, including `python -m pip`.
-- The image includes Git, curl, rsync, jq, sqlite3, ss, Tailscale, and mise.
-  mise supplies Pi, Codex, Claude Code, Herdr Core, chezmoi, fd, fj, Neovim, rclone, ripgrep, and restic.
+- The image includes Git, curl, file, rsync, jq, sqlite3, ss, Tailscale, and mise.
+  mise supplies Pi, Codex, Claude Code, Herdr Core, chezmoi, fd, fj, Neovim, rclone, ripgrep, restic, and uv.
   Use `vim` or `nvim` for Neovim. Use `fj` for Forgejo and Gitea-compatible hosts.
 - Use `hc` for persistent terminals. Use mise, not `hc update`, to update Herdr Core.
-- Do not assume language runtimes, compilers, uv, Docker, a browser,
+- Do not assume language runtimes, compilers, Docker, a browser,
   or tools from other exe.dev images are installed. Check first.
 - Prefer existing project tooling; install only what the task needs.
 - Keep this VM small: deploy existing build artifacts when appropriate,

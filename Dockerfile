@@ -28,7 +28,7 @@ RUN apt-get update \
 		dist-upgrade \
 	&& DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 		systemd systemd-sysv dbus dbus-user-session \
-		ca-certificates curl rsync git jq \
+		ca-certificates curl file rsync git jq \
 		util-linux openssh-client sqlite3 \
 		# rclone mount needs the userspace FUSE helper.
 		fuse3 \
@@ -237,6 +237,7 @@ RUN --mount=type=secret,id=mise_github_token,env=MISE_GITHUB_TOKEN HOME=/home/ex
 	# Older rclone releases run fine but do not support Drime.
 	&& HOME=/home/exedev mise exec -- rclone config providers \
 		| jq -e 'any(.[]; .Prefix == "drime")' > /dev/null \
+	&& HOME=/home/exedev mise exec -- uv --version \
 	&& HOME=/home/exedev mise exec -- rustc --version \
 	&& HOME=/home/exedev mise exec -- cargo --version \
 	&& HOME=/home/exedev mise exec -- mbx --version \

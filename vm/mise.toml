@@ -6,6 +6,7 @@ rust = { version = "latest", mr_boxington = true }
 "aqua:earendil-works/pi" = "latest"
 "aqua:neovim/neovim" = "latest"
 "aqua:openai/codex" = "latest"
+"aqua:rclone/rclone" = "latest"
 "aqua:restic/restic" = "latest"
 "aqua:sharkdp/fd" = "latest"
 "forgejo:rasterstate/fj" = { version = "latest", api_url = "https://rasterhub.com/api/v1", strip_components = 1 }

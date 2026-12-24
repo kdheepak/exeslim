@@ -52,6 +52,16 @@ checksum = "sha256:1d44b28bc4ac9937d7d3532264baa68a507ce364956a0d4ebb856f331cdee
 url = "https://github.com/openai/codex/releases/download/rust-v0.166.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/openai/codex/releases/assets/689712510"
 
+[[tools."aqua:rclone/rclone"]]
+version = "1.76.1"
+backend = "aqua:rclone/rclone"
+specifiers = ["latest"]
+
+[tools."aqua:rclone/rclone"."platforms.linux-x64"]
+checksum = "sha256:76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31"
+url = "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.zip"
+url_api = "https://api.github.com/repos/rclone/rclone/releases/assets/857070882"
+
 [[tools."aqua:restic/restic"]]
 version = "0.19.1"
 backend = "aqua:restic/restic"

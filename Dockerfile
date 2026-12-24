@@ -107,6 +107,9 @@ RUN systemctl mask -- \
 		systemd-ask-password-wall.path \
 		ldconfig.service \
 		man-db.timer \
+		# These run a script from /etc/update-motd.d, which is emptied below.
+		motd-news.service \
+		motd-news.timer \
 		dpkg-db-backup.timer \
 		e2scrub_all.timer \
 		iscsid.socket \

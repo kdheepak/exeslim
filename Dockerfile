@@ -170,6 +170,10 @@ COPY vm/shelley.service vm/shelley.socket /etc/systemd/system/
 RUN chmod 644 /etc/systemd/system/shelley.service /etc/systemd/system/shelley.socket \
 	&& systemctl enable shelley.socket
 
+# Seed the default once so later changes in Shelley survive reboots.
+COPY vm/exeslim-workspace.service /etc/systemd/system/
+RUN systemctl enable exeslim-workspace.service
+
 # --- exedev user -------------------------------------------------------------
 # Rename the stock ubuntu user (uid 1000) rather than delete/recreate, so uid,
 # gid, home and subuid/subgid ranges all line up with exeuntu.

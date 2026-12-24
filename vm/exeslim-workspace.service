@@ -1,0 +1,16 @@
+[Unit]
+Description=Enable Shelley workspace mode once per VM
+Requires=shelley.socket
+After=shelley.socket
+ConditionPathExists=!/var/lib/exeslim-workspace/done
+
+[Service]
+Type=oneshot
+User=exedev
+StateDirectory=exeslim-workspace
+ExecStart=/usr/bin/curl -fsS --retry 8 --retry-all-errors --retry-delay 2 --max-time 10 -H 'Content-Type: application/json' -H 'X-Shelley-Request: 1' -d '{"name":"workspace","value":true}' http://127.0.0.1:9999/feature-flags
+ExecStart=/usr/bin/touch /var/lib/exeslim-workspace/done
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

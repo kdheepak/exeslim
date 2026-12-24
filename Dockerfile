@@ -218,7 +218,7 @@ RUN mkdir -p /home/exedev/.config/systemd/user \
 COPY --chown=exedev:exedev vm/claude-settings.json /home/exedev/.claude/settings.json
 
 # Use standalone agents; no separate Node.js or npm installation is needed.
-COPY --from=ghcr.io/jdx/mise:2026.10.3@sha256:331890e7116dd3dbe6244900b75d1cb9aa4def4891181521801e4f7e9a3e50f7 /usr/local/bin/mise /usr/local/bin/mise
+COPY --from=ghcr.io/jdx/mise:2026.12.15@sha256:a91c955b883f6ea1f24d595685e2e5d5b59e5c664b90fa9145f309e596ce16e2 /usr/local/bin/mise /usr/local/bin/mise
 COPY --chown=exedev:exedev vm/mise.toml /home/exedev/.config/mise/config.toml
 COPY --chown=exedev:exedev vm/mise.lock /home/exedev/.config/mise/mise.lock
 ENV PATH="/home/exedev/.local/share/mise/shims:/home/exedev/.local/bin:${PATH}"

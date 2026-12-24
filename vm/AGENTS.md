@@ -37,7 +37,7 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   Use `uv venv` for environments and `uv add`, `uv sync`, or `uv pip ...`
   for dependencies. Never invoke `python`, `python3`, `pip`, or `pip3`
   directly, including `python -m pip`.
-- The image includes Git, curl, rsync, jq, sqlite3, ss, and mise.
+- The image includes Git, curl, rsync, jq, sqlite3, ss, Tailscale, and mise.
   mise supplies Pi, Codex, Claude Code, Herdr Core, chezmoi, fd, fj, Neovim, rclone, ripgrep, and restic.
   Use `vim` or `nvim` for Neovim. Use `fj` for Forgejo and Gitea-compatible hosts.
 - Use `hc` for persistent terminals. Use mise, not `hc update`, to update Herdr Core.
@@ -67,6 +67,9 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   Alternate proxy ports are 3000–9999; leave 9999 reserved for Shelley.
 - exe.dev handles HTTPS. Do not add nginx or certificate management
   merely to expose one application.
+- `tailscaled` starts at boot but is not logged in. To join a tailnet, see
+  https://exe.dev/docs/integrations-tailscale-wif.md. Do not join a tailnet or
+  enable Tailscale SSH, Serve, or Funnel without the user's approval.
 - Verify a deployment with service status, recent journal logs, and an
   HTTP request—not just a successful process launch.
 - Do not change public/private sharing without the user's approval.
@@ -81,7 +84,7 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
   indiscriminately unmask system services.
 - Leave Shelley’s service/socket and platform-managed files alone unless
   the task specifically requires changing them.
-- Automatic Ubuntu upgrades and reboots are enabled. Applications must
+- Automatic Ubuntu and Tailscale upgrades and reboots are enabled. Applications must
   recover after restart; setup scripts must be safe to repeat.
 - Do not disable updates or reboot manually without approval.
 - Verify backup configuration and restore procedures before destructive

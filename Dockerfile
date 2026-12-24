@@ -52,6 +52,27 @@ RUN apt-get update \
 	&& apt-get clean \
 	&& rm -rf /var/lib/apt/lists/*
 
+# Tailscale is a root daemon, so it comes from apt rather than exedev's mise.
+# The checksum fails the build if the repository's signing key changes.
+ADD --chmod=644 --checksum=sha256:3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39 \
+	https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg \
+	/usr/share/keyrings/tailscale-archive-keyring.gpg
+RUN echo 'deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/ubuntu noble main' \
+		>/etc/apt/sources.list.d/tailscale.list \
+	&& apt-get update \
+	# The keyring package delivers signing key rotations to running VMs.
+	&& DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+		tailscale tailscale-archive-keyring \
+	&& tailscale version \
+	# systemd-resolved is not installed, and must stay out: with its resolvconf
+	# shim present, an unclean tailscaled stop breaks all DNS on the VM
+	# (tailscale/tailscale#19062).
+	&& test ! -e /usr/sbin/resolvconf \
+	# Runs at boot but joins no tailnet until someone logs in.
+	&& systemctl enable tailscaled.service \
+	&& apt-get clean \
+	&& rm -rf /var/lib/apt/lists/*
+
 COPY vm/terminfo/ /usr/share/doc/ghostty-terminfo/
 RUN tic -x -o /usr/share/terminfo /usr/share/doc/ghostty-terminfo/xterm-ghostty.terminfo \
 	&& infocmp -x -A /usr/share/terminfo xterm-ghostty > /dev/null

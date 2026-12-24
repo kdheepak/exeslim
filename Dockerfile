@@ -28,7 +28,7 @@ RUN apt-get update \
 		dist-upgrade \
 	&& DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 		systemd systemd-sysv dbus dbus-user-session \
-		ca-certificates curl rsync git jq \
+		ca-certificates curl rsync rclone git jq \
 		util-linux openssh-client sqlite3 \
 		# iproute2 for `ss`. ~1 MB, and it is the difference between seeing
 		# and guessing when a unit is active but the proxy returns nothing —
@@ -37,6 +37,7 @@ RUN apt-get update \
 		sudo tzdata locales ncurses-bin \
 		unattended-upgrades needrestart update-notifier-common \
 	&& git --version \
+	&& rclone version \
 	# en_US + en_GB only; exeuntu installs locales-all, which is ~200 MB.
 	# en_US.UTF-8 is the default as the least surprising for anyone else who
 	# lands on the box. See the ENV LANG note below for how to override.

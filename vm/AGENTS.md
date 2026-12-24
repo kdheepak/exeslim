@@ -27,6 +27,9 @@ Pick every word meticulously and with purpose. Get straight to the point. Less i
 - If the shell cannot find a tool, try `mise exec -- <command>` and check
   the mise shims and PATH. Use `mise reshim` to rebuild missing shims.
   Do not install another copy to work around a PATH problem.
+- One-off SSH commands do not read shell startup files. Links in
+  `/usr/local/bin` let them find commands from mise and `~/.local/bin`.
+  systemd updates these links after each install. Do not edit them.
 - Do not use vendor installation scripts, shell-piped downloads, Homebrew,
   or global npm/pip installs for development tools. If mise cannot supply
   a required tool, stop and ask before using another installation method.

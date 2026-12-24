@@ -1,0 +1,10 @@
+[Unit]
+Description=Link mise and user commands for one-off SSH commands
+# One install can change the watched directories many times.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# systemd ignores changes while this runs, so let the install finish first.
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/usr/local/libexec/exeslim-link-commands

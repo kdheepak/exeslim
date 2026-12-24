@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for commands to link for one-off SSH commands
+
+[Path]
+PathChanged=/home/exedev/.local/share/mise/shims
+PathChanged=/home/exedev/.local/bin
+Unit=exeslim-link-commands.service
+
+[Install]
+WantedBy=paths.target

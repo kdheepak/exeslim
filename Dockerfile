@@ -204,7 +204,8 @@ RUN usermod -l exedev -c "exe.dev user" ubuntu \
 
 COPY --chown=exedev:exedev vm/gitconfig /home/exedev/.gitconfig
 
-# Set PATH and the user bus location before .bashrc returns for SSH commands.
+# Set PATH and the user bus location for login and interactive shells. One-off
+# SSH commands read neither file; exeslim-link-commands covers those.
 RUN sed -i \
 		-e '1i export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"' \
 		-e '1i export XDG_RUNTIME_DIR="/run/user/$(id -u)"' \
@@ -265,6 +266,18 @@ RUN HOME=/home/exedev mise exec -- chezmoi apply --no-tty --source /usr/local/sh
 	&& HOME=/home/exedev vim --version \
 	&& rm -rf /home/exedev/.cache/chezmoi
 USER root
+
+# Lets `ssh my-vm 'command'` find mise tools and commands in ~/.local/bin.
+COPY vm/exeslim-link-commands /usr/local/libexec/exeslim-link-commands
+COPY vm/exeslim-link-commands.service vm/exeslim-link-commands.path /etc/systemd/system/
+RUN chmod 755 /usr/local/libexec/exeslim-link-commands \
+	&& chmod 644 /etc/systemd/system/exeslim-link-commands.service /etc/systemd/system/exeslim-link-commands.path \
+	&& systemctl enable exeslim-link-commands.path \
+	&& /usr/local/libexec/exeslim-link-commands \
+	# vim is in ~/.local/bin and starts mise's nvim, so this checks both sources.
+	&& runuser -u exedev -- env -i HOME=/home/exedev PATH=/usr/bin:/usr/local/bin vim --version \
+	&& rm -rf /home/exedev/.cache/mise
+
 COPY --chown=exedev:exedev vm/pi-extension/ /home/exedev/.pi/agent/extensions/exe-dev/
 COPY --from=pi-catalog --chown=exedev:exedev /catalog.json /home/exedev/.pi/agent/extensions/exe-dev/catalog.json
 

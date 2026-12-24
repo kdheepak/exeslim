@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# exe.dev runs `ssh my-vm 'command'` with a fixed PATH and no shell startup files.
+# /usr/local/bin is the only directory on that PATH for local additions, so link
+# the commands that login shells find in these two directories.
+shopt -s nullglob
+for command in /home/exedev/.local/share/mise/shims/* /home/exedev/.local/bin/*; do
+	name=${command##*/}
+	link="/usr/local/bin/$name"
+	[[ -f "$command" && -x "$command" ]] || continue
+	# System services search /usr/local/bin first, so never hide a command from
+	# Ubuntu, such as python3, or replace a file that something else installed.
+	[[ -e "/usr/bin/$name" || -e "/usr/sbin/$name" || -e "$link" ]] && continue
+	ln -sfn "$command" "$link"
+done
+
+# Removing a tool leaves a broken link.
+find /usr/local/bin -maxdepth 1 -xtype l -lname '/home/exedev/*' -delete
